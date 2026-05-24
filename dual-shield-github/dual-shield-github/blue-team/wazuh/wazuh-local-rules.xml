@@ -1,0 +1,79 @@
+<!--
+  wazuh-local-rules.xml — Custom Wazuh Detection Rules for Snort 3 Alerts
+  Project:  Operation Dual Shield
+  Node:     Kali 2 (SOC Defender)
+  File:     /var/ossec/etc/rules/local_rules.xml
+
+  Rule ID range: 100200–100206
+  Rule group:    snort3, ids
+
+  Severity levels used:
+    6  — Informational (generic Snort alert)
+    10 — Medium        (reconnaissance activity)
+    12 — High          (web application attack)
+    14 — Critical      (reverse shell / active compromise)
+
+  These rules are also the SOAR trigger:
+    active-response fires on rules_group: snort3,
+    See /var/ossec/etc/ossec.conf <active-response> block.
+
+  Deploy:
+    sudo cp wazuh-local-rules.xml /var/ossec/etc/rules/local_rules.xml
+    sudo systemctl restart wazuh-manager
+-->
+
+<group name="snort3,ids,">
+
+  <!-- Base rule: matches any decoded Snort 3 alert -->
+  <rule id="100200" level="6">
+    <decoded_as>snort3-fast</decoded_as>
+    <description>Snort IDS alert: $(msg)</description>
+    <group>snort_alert,</group>
+  </rule>
+
+  <!-- Phase 1 — Reconnaissance -->
+  <rule id="100201" level="10">
+    <if_sid>100200</if_sid>
+    <match>NMAP SYN Scan</match>
+    <description>Snort: Nmap SYN Scan detected from $(srcip)</description>
+    <group>recon,port_scan,</group>
+  </rule>
+
+  <rule id="100202" level="10">
+    <if_sid>100200</if_sid>
+    <match>ICMP Ping Sweep</match>
+    <description>Snort: ICMP Ping Sweep detected from $(srcip)</description>
+    <group>recon,</group>
+  </rule>
+
+  <!-- Phase 2 — Web Application Exploitation -->
+  <rule id="100203" level="12">
+    <if_sid>100200</if_sid>
+    <match>SQL Injection</match>
+    <description>Snort: SQL Injection attempt detected from $(srcip)</description>
+    <group>web_attack,sql_injection,</group>
+  </rule>
+
+  <rule id="100204" level="12">
+    <if_sid>100200</if_sid>
+    <match>XSS</match>
+    <description>Snort: XSS attempt detected from $(srcip)</description>
+    <group>web_attack,xss,</group>
+  </rule>
+
+  <rule id="100205" level="12">
+    <if_sid>100200</if_sid>
+    <match>PHP File Upload</match>
+    <description>Snort: Suspicious PHP upload detected from $(srcip)</description>
+    <group>web_attack,</group>
+  </rule>
+
+  <!-- Phase 3 — Post-Exploitation -->
+  <rule id="100206" level="14">
+    <if_sid>100200</if_sid>
+    <match>Reverse Shell</match>
+    <description>Snort: Possible reverse shell detected from $(srcip)</description>
+    <group>attack,</group>
+  </rule>
+
+</group>

@@ -1,0 +1,55 @@
+# =============================================================================
+# .gitignore — Operation Dual Shield
+# Prevents sensitive files from being committed to the repository
+# =============================================================================
+
+# ── Credentials & Secrets ─────────────────────────────────────────────────────
+.env
+*.env
+secrets.txt
+credentials.txt
+passwords.txt
+*.token
+*.key
+*.p12
+*.pem
+*.crt
+*.csr
+
+# ── Wazuh Agent Keys ──────────────────────────────────────────────────────────
+/blue-team/wazuh/client.keys
+/blue-team/wazuh/*.key
+
+# ── Elasticsearch Certs ───────────────────────────────────────────────────────
+/blue-team/elasticsearch/certs/
+*.keystore
+
+# ── Raw Log Files (large, may contain PII/IPs) ───────────────────────────────
+*.log
+alert_fast.txt
+alert_json.txt
+alerts.json
+active-responses.log
+/results/raw-logs/
+
+# ── Payloads & Compiled Binaries ─────────────────────────────────────────────
+*.exe
+*.bin
+*.elf
+payload.exe
+meterpreter_payload.*
+/red-team/payloads/compiled/
+
+# ── OS & Editor Artifacts ────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+__pycache__/
+
+# ── Python Virtual Environments ──────────────────────────────────────────────
+venv/
+env/
+.venv/

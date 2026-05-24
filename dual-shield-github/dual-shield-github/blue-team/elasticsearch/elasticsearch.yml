@@ -1,0 +1,39 @@
+# =============================================================================
+# elasticsearch.yml — Elasticsearch Configuration
+# Project:  Operation Dual Shield
+# Node:     Kali 2 (SOC Defender) — 192.168.248.130
+# File:     /etc/elasticsearch/elasticsearch.yml
+# Version:  Elasticsearch 8.x
+# =============================================================================
+
+# ── Cluster & Node Identity ───────────────────────────────────────────────────
+cluster.name: "kali-cluster"
+node.name:    "kali-node"
+
+# ── Storage Paths ─────────────────────────────────────────────────────────────
+path.data: /var/lib/elasticsearch
+path.logs: /var/log/elasticsearch
+
+# ── Network ───────────────────────────────────────────────────────────────────
+# Bind to localhost only — this is a single-node lab deployment
+network.host: 127.0.0.1
+http.port:    9200
+
+# ── Discovery ─────────────────────────────────────────────────────────────────
+discovery.type: single-node
+
+# ── Security (X-Pack) ─────────────────────────────────────────────────────────
+xpack.security.enabled:            true
+xpack.security.enrollment.enabled: true
+
+# TLS for HTTP API (Kibana ↔ Elasticsearch)
+xpack.security.http.ssl:
+  enabled:        true
+  keystore.path:  certs/http.p12
+
+# TLS for transport layer (inter-node, required even for single-node)
+xpack.security.transport.ssl:
+  enabled:           true
+  verification_mode: certificate
+  keystore.path:     certs/elastic-certificates.p12
+  truststore.path:   certs/elastic-certificates.p12
